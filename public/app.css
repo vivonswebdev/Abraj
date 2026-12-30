@@ -28,6 +28,7 @@ button{transition:transform .12s,background .2s,color .2s}button:active{transfor
 .gros{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:0 20px;border-radius:27px;background:var(--jade);color:var(--jadeN);font-weight:600;font-size:17px;flex:1;text-align:center}.gros.creux{background:var(--creux);color:var(--encre);font-weight:500}.gros.appel{animation:appel 1.5s ease-in-out infinite}@keyframes appel{50%{box-shadow:0 0 0 7px rgba(60,207,152,.24)}}
 .rang{display:flex;gap:10px;margin-top:14px}.fx{flex:none;width:44px;height:44px;border-radius:50%;background:var(--creux);display:grid;place-items:center}
 .tete{display:flex;align-items:flex-start;gap:12px}.tete>div{flex:1}
+#maj{opacity:1;left:50%;top:calc(66px + var(--h));transform:translateX(-50%)!important;height:42px;border-radius:21px;padding:0 18px;font-size:14.5px;z-index:3}
 /* trois onglets */
 #page{--on:0px}#page.onglets{--on:calc(58px + var(--b))}#scene,#panneau{bottom:var(--on)}#page.onglets #panneau{padding-bottom:14px}
 #onglets{position:absolute;inset-inline:0;bottom:0;height:var(--on);padding:0 calc(6px + var(--d)) var(--b) calc(6px + var(--g));display:flex;background:#08211a;border-top:1px solid var(--ligne);z-index:2}#onglets button{flex:1;display:grid;justify-items:center;align-content:center;gap:3px;font-size:12.5px;font-weight:500;line-height:1.1;color:var(--doux)}#onglets svg{width:25px;height:25px}#onglets button[aria-current]{color:var(--jade);font-weight:600}
@@ -74,3 +75,6 @@ button{transition:transform .12s,background .2s,color .2s}button:active{transfor
 @media(min-width:900px),(orientation:landscape) and (max-height:560px){#scene{inset-inline-start:clamp(320px,36vw,420px);bottom:0}body.plein #scene{inset-inline-start:0}#fenB{bottom:22px!important}.puces{margin-inline:-22px;padding-inline:22px}#onglets{inset-inline:0 auto;width:clamp(320px,36vw,420px)}#panneau{inset-inline:0 auto;top:0;width:clamp(320px,36vw,420px);max-height:none;border-radius:0;padding:calc(22px + var(--h)) 22px calc(20px + var(--b)) calc(22px + var(--g));box-shadow:none}#haut h1{font-size:30px}}
 @media(min-width:900px) and (min-height:640px){.tuiles~.large,.rang~.large{display:block;margin-top:24px;padding-top:8px;border-top:1px solid var(--ligne)}.rang~.large{display:grid;gap:2px;padding-top:16px}.liste li{align-items:center}.liste li::before{grid-row:auto;width:30px;height:30px;font-size:14px;background:var(--creux);color:var(--doux)}.liste button{padding:9px 0;font-size:15.5px;line-height:1.3;color:var(--doux)}.liste .la::before{background:var(--or);color:#2a1f05}.liste .la button{color:var(--encre);font-weight:600}}
 @media(orientation:landscape) and (max-height:560px){.route small{display:none}.fenP{grid-template-columns:96px minmax(0,1fr);gap:10px}.plan{width:96px;height:96px}.planB small{font-size:12px}.compte{gap:3px}.compte .fx{width:38px;height:38px}.compte b{font-size:15px}.verdict p{min-height:0}}
+
+/* essai */
+/* essai 2 */

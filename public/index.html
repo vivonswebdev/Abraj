@@ -9,6 +9,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icones/icone.svg" type="image/svg+xml"><link rel="icon" href="/icones/favicon-48.png" sizes="48x48"><link rel="apple-touch-icon" href="/icones/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Abraj"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website"><meta property="og:title" content="Abraj, tours de l’Horloge"><meta property="og:description" content="Étages, ascenseurs, escalators, parking et vue depuis chaque chambre des tours Abraj Al-Bait, en 3D."><meta property="og:url" content="https://abraj3d.vercel.app/"><meta property="og:image" content="https://abraj3d.vercel.app/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="app.css">
 <link rel="modulepreload" href="js/app.js"><link rel="modulepreload" href="js/donnees.js"><link rel="modulepreload" href="js/trajet.js"><link rel="modulepreload" href="js/textes.js"><link rel="modulepreload" href="js/maquette.js"><link rel="modulepreload" href="js/base.js"><link rel="modulepreload" href="js/visiteur.js"><link rel="modulepreload" href="js/decor.js"><link rel="modulepreload" href="js/dedans.js"><link rel="modulepreload" href="js/releve.js"><link rel="modulepreload" href="js/three.js"><link rel="modulepreload" href="lib/three.module.min.js">
 </head>
@@ -63,6 +64,7 @@
   <header id="haut"><h1 id="titre">Tours de l’Horloge</h1><button class="r" id="bAide"><svg class="i"><use href="#info"/></svg></button><button class="r" id="bLangue">FR</button></header>
   <div id="vues" role="group" hidden><button data-v="dehors" aria-pressed="true"></button><button data-v="etages" aria-pressed="false"></button><button data-v="escalators" aria-pressed="false"></button></div>
   <nav id="etg" hidden></nav>
+  <button id="maj" class="et or" type="button" hidden></button>
 </main>
 
 <section id="panneau" tabindex="-1" aria-live="polite"><h2>Où loges-tu ?</h2></section>

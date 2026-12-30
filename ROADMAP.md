@@ -1,0 +1,19 @@
+# ROADMAP Abraj
+
+Statuts : À FAIRE, EN COURS, BLOQUÉ, IMPLÉMENTÉ NON VÉRIFIÉ, TERMINÉ ET TESTÉ.
+
+| Tâche | Statut | Preuve, blocage ou prochaine action |
+|---|---|---|
+| Dépôt GitHub relié à Vercel | TERMINÉ ET TESTÉ | Chaque envoi sur `main` met à jour abraj3d.vercel.app |
+| Trajets, escalators, choix ascenseur ou escalator | TERMINÉ ET TESTÉ | `node tests/trajets.mjs` : 7950 trajets, 0 défaut |
+| Textes en 4 langues | TERMINÉ ET TESTÉ | `node tests/textes.mjs` : 134 932 textes, 0 défaut. Relecture par un arabophone et un néerlandophone conseillée |
+| Parking et « Ma voiture » | TERMINÉ ET TESTÉ | Parcours complet dans un navigateur : place enregistrée, retrouvée après rechargement, effacée |
+| Niveau exact du parking | BLOQUÉ | Aucune source ne le donne. À lire sur place, puis corriger `LIEUX.parking` dans `donnees.js` |
+| Escalators P9 à P11 et B2 vers l'esplanade | BLOQUÉ | Signalés par un seul visiteur. À confirmer sur place |
+| Escalator B1 vers GF | BLOQUÉ | Déduit, non signalé. À confirmer sur place |
+| Place exacte des ascenseurs | BLOQUÉ | Déduite de la place des tours. À corriger avec des photos ou un plan |
+| « Ma vue » | TERMINÉ ET TESTÉ | Calcul comparé à la scène 3D sur 47 fenêtres : 39 identiques, 8 écarts expliqués (minarets, angle de plus de 82°) |
+| Numéros d'étage des chambres | BLOQUÉ | Le premier étage de chambres de chaque hôtel n'est pas connu. L'app compte donc depuis le premier étage de chambres |
+| « À voir » | TERMINÉ ET TESTÉ | Parcours complet dans un navigateur. Prix et horaires relevés en ligne, à vérifier sur place |
+| Sans réseau et installation | TERMINÉ ET TESTÉ | Coupure du réseau, réouverture du guide et de « Ma vue », passage à une nouvelle version |
+| Fluidité sur un vrai iPhone et un vrai Android | IMPLÉMENTÉ NON VÉRIFIÉ | Testé seulement dans un navigateur d'ordinateur. Prochaine action : ouvrir l'app sur le téléphone |

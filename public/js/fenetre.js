@@ -48,6 +48,7 @@ export async function creerFenetre(R, zone, { mobile = false, qualite = '', etap
   let mode = '', minute = 0; const HEURES = { matin: () => 9 * 60, apres: () => 15 * 60 + 30, coucher: () => { let m = 16 * 60; while (m < 20 * 60 && soleil(dateLocale(m)).alt > 2.2) m += 2; return m; }, nuit: () => 21 * 60 + 30, direct: () => minutesLocales() };
   function heure(m) { mode = m; minute = HEURES[m](); L.heure(minute); monde.heure?.(minute); L.viser(-40, -120, 430, true); R.shadowMap.needsUpdate = true; reveiller(); return minute; }
 
+  R.domElement.addEventListener('webglcontextrestored', () => { if (!mode) return; L.heure((minute + 300) % 1440); heure(mode); if (!actif) { R.toneMappingExposure = 1.02; } }); // le téléphone avait repris la mémoire graphique : ciel, reflets et ombres sont refaits
   function dimension(w, h, haut, bas) { const ch = w !== W.w || h !== W.h; Object.assign(W, { w, h, haut, bas }); if (ch || !actif) Q.dimension(w, h); reveiller(); }
   function image() {
     const libre = Math.max(120, W.h - W.haut - W.bas); cam.fov = 2 * Math.atan(Math.tan(C.fov * RAD / 2) * W.h / libre) / RAD; cam.aspect = W.w / W.h; cam.position.set(O.x, O.h, -O.y); const ci = Math.cos(C.inc); cam.lookAt(O.x + Math.sin(C.cap) * ci, O.h + Math.sin(C.inc), -(O.y + Math.cos(C.cap) * ci)); cam.setViewOffset(W.w, W.h, 0, (W.bas - W.haut) / 2, W.w, W.h); cam.updateMatrixWorld(); tri.avance(cam, false); Q.rendre(cam, null);
