@@ -68,6 +68,13 @@ export const ESCALATORS = [
   { de: 'B2', a: 'GF', x: -101, y0: -354, y1: -303, sur: 1, monte: 1 },
 ];
 
+// Points de vue. p, n, h : place, direction et hauteur estimées, pour la vue simulée ; but : destination du guidage ; carte : recherche Google Maps ; site : visite 3D
+export const VUES = [
+  { id: 'moment', but: 'p13', p: [-74, -327], n: [.12, .99], h: 80 }, { id: 'terrasse', but: 'musee', p: [-69, -455], n: [.12, .99], h: 426 }, { id: 'shorfa', but: 'shorfa', p: [-74, -326], n: [.12, .99], h: 68 }, { id: 'albayt', but: 'albayt', p: [-29, -314], n: [-.2, .98], h: 68 }, { id: 'viewterrace', but: 'terrasseF' }, { id: 'prieres', but: 'priereH', p: [-74, -327], n: [.12, .99], h: 56 },
+  { id: 'sky', groupe: 'pres', carte: 'Address Jabal Omar Makkah' }, { id: 'omar', groupe: 'pres', carte: 'Jabal Omar Makkah restaurants' },
+  { id: 'hira', groupe: 'visites', carte: 'Jabal al-Nour Makkah', site: 'hira' }, { id: 'thawr', groupe: 'visites', carte: 'Jabal Thawr Makkah', site: 'thawr' }, { id: 'arafat', groupe: 'visites', carte: 'Mount Arafat', site: 'arafat' }, { id: 'mina', groupe: 'visites', carte: 'Mina Makkah', site: 'mina' },
+];
+
 export const SOURCES = [
   ['darbiya, le centre commercial étage par étage', 'https://www.darbiya.com/saudi-arabia/makkah/shops/clock-tower-mall'],
   ['Agence de presse saoudienne, ascenseurs et escalators', 'https://www.spa.gov.sa/1041779'],
@@ -85,6 +92,8 @@ export const SOURCES = [
   ['Mama Ghazzel, étage 13', 'https://www.mama-ghazzel.com/makkah'],
   ['Hujjaj Umrah Taxi, restaurants avec vue', 'https://hujjajumrahtaxi.com/where-to-eat-in-makkah'],
   ['Welcome Saudi, The View Terrace', 'https://welcomesaudi.com/restaurant/the-view-terrace-fairmont-clock-royal-tower-makkah'],
+  ['Arab News, Sky Mussallah', 'https://arabnews.com/node/2445761/amp'],
+  ['Guinness World Records, salle de prière suspendue', 'https://guinnessworldrecords.com/world-records/760073-highest-prayer-room-within-a-skybridge'],
   ['Travksa, restaurants de La Mecque', 'https://www.travksa.com/2021/09/The-best-restaurants-in-Mecca.html'],
   ['Traveldiv, entrée du parking', 'https://www.traveldiv.com/%D8%A7%D9%81%D8%B6%D9%84-%D9%88-%D8%A7%D8%AC%D9%85%D9%84-%D9%81%D9%86%D8%A7%D8%AF%D9%82-%D9%85%D9%83%D8%A9/'],
   ['Ask Makkah, tarif du parking', 'https://www.tiktok.com/@ask.makkah/video/7609102433297403156'],

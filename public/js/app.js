@@ -2,6 +2,7 @@
 import { TOURS, NIVEAUX, SOURCES, MUSEE, VUE, VITRES, PORTAIL, LIEUX, FAIRMONT, HAUT, ESCALATORS, parId, tour } from './donnees.js';
 import { trajet, variantes, rang } from './trajet.js';
 import { TXT, LANGUES, dire, nomHotel, nomTour } from './textes.js';
+import { creerEcranVue } from './ecran-vue.js';
 
 const $ = s => document.querySelector(s), params = new URLSearchParams(location.search);
 const garde = { lire(k, d) { try { return localStorage.getItem('abraj.' + k) ?? d; } catch { return d; } }, ecrire(k, v) { try { localStorage.setItem('abraj.' + k, v); } catch { /* sans mémoire, tout marche quand même */ } } };
@@ -14,11 +15,11 @@ const E = { l: TXT[l0] ? l0 : 'fr', tour: null, ecran: 'choix', vue: 'dehors', n
 try { const v = JSON.parse(garde.lire('voiture', '')); if (v && parId[v.n]) E.auto = v; } catch { /* pas de voiture enregistrée */ }
 { const h = location.hash.slice(1), t = tour(h) ? h : garde.lire('tour', ''); if (tour(t)) { E.tour = t; E.ecran = 'accueil'; } else if (t === 'visiteur') { E.tour = 'visiteur'; E.ecran = 'accueil'; } }
 const T = () => tour(E.tour) || null, x = () => TXT[E.l], P = $('#panneau');
-let M = null;
+let M = null, V_ = null; const PAYSAGE = ['vue', 'voir'], libre3D = { w: 1, h: 1, haut: 0, bas: 0 };
 
 // ——— Panneau du bas, un écran à la fois ———
-function ecran(nom, o = {}) { E.ecran = nom; Object.assign(E, o); dessiner(); }
-function dessiner() { const f = document.activeElement, dans = P.contains(f), suite = f?.id === 'bSuite'; P.replaceChildren(...ECRANS[E.ecran]().filter(Boolean)); P.scrollTop = 0; P.dataset.e = E.ecran === 'accueil' && E.vue === 'escalators' ? 'escalators' : E.ecran; if (dans) ((suite && $('#bSuite')) || P).focus({ preventScroll: true }); barres(); mesurer(); vue3D(); if (E.ecran !== 'trajet') garde.ecrire('trajet', ''); }
+function ecran(nom, o = {}) { const avant = E.ecran; E.ecran = nom; Object.assign(E, o); const v = PAYSAGE.includes(nom), va = PAYSAGE.includes(avant); if (va && !v) V_.fermer(); dessiner(); if (v && !va) V_.ouvrir(); else if (v && nom !== avant) V_.viser(); }
+function dessiner() { const f = document.activeElement, dans = P.contains(f), suite = f?.id === 'bSuite'; P.replaceChildren(...ECRANS[E.ecran]().filter(Boolean)); P.scrollTop = 0; P.dataset.e = E.ecran === 'accueil' && E.vue === 'escalators' ? 'escalators' : E.ecran; if (dans) ((suite && $('#bSuite')) || P).focus({ preventScroll: true }); barres(); mesurer(); if (!PAYSAGE.includes(E.ecran)) vue3D(); if (E.ecran !== 'trajet') garde.ecrire('trajet', ''); }
 const fermer = f => bouton('fx', ico('croix'), f, { 'aria-label': x().fermer });
 const tete = (titre, note, f) => { const d = el('div', 'tete'), g = el('div'); g.append(el('h2', '', titre)); if (note) g.append(el('p', 'note', note)); d.append(g); if (f) d.append(fermer(f)); return d; };
 const rec = t => t.rec ? t.un ? `${x().receptionA(t.rec)}, ${x().unSeul}` : x().receptionA(t.rec) : `${x().recep} : ${x().aConfirmer}`.replace(' :', E.l === 'fr' ? ' :' : ':');
@@ -80,6 +81,7 @@ const ECRANS = {
   },
   langue() { const d = el('div', 'choix'); for (const l in LANGUES) d.append(bouton('', el('span', '', LANGUES[l]), () => { E.l = l; garde.ecrire('langue', l); langue(); ecran(E.avant || 'accueil'); }, { 'aria-pressed': l === E.l, lang: l })); return [tete(x().langue, null, () => ecran(E.avant || 'accueil')), d]; },
 };
+ECRANS.vue = () => V_.vue(); ECRANS.voir = () => V_.voir();
 const icoMarche = e => ({ haram: 'kaabaI', versHaram: 'kaabaI', manger: 'mangerI', wc: 'wc', priereH: 'tapis', priereF: 'tapis', priereS2: 'tapis', taxi: 'voitureI', musee: 'heureI', infos: 'info', courses: 'panierI', parking: 'parkingI', voiture: 'voitureI', p13: 'kaabaI', shorfa: 'mangerI', albayt: 'mangerI', terrasseF: 'mangerI', versHaramB2: 'kaabaI', recep: 'cloche', changer: 'ascenseur', ajyad: 'gauche', khalil: 'droite' })[e.cle] || (e.cle === 'versAsc' ? { gauche: 'gauche', fondGauche: 'gauche', droite: 'droite', fondDroite: 'droite', fond: 'pas' }[T()?.cote] || 'pas' : 'pas');
 const regles = () => { const o = el('ol', 'regles'); for (const [a, b] of x().liste) { const li = el('li'); li.append(el('b', '', a), el('span', '', b)); o.append(li); } return o; };
 const cabine = () => { const c = el('div', 'cabine'); c.style.setProperty('--n', T()?.id === 'horloge' ? 5 : 7); return c; };
@@ -91,19 +93,20 @@ const lien = (c, titre, note, url) => { const a = el('a', c), d = el('div'); a.h
 function barres() {
   const maq = ['accueil', 'niveau', 'choix'].includes(E.ecran) && !!M; $('#vues').hidden = !maq || E.ecran === 'choix'; for (const b of document.querySelectorAll('#vues button')) { b.textContent = x()[b.dataset.v]; b.setAttribute('aria-pressed', E.ecran === 'niveau' ? b.dataset.v === 'etages' : b.dataset.v === E.vue); b.onclick = () => { E.vue = b.dataset.v; ecran('accueil'); }; }
   const g = $('#etg'); g.hidden = !maq || E.ecran !== 'niveau'; const fort = T()?.un ? ['GF', 'P5'] : T() ? ['GF', T().rec] : ['GF']; g.replaceChildren(...boutonsEtage().map(n => bouton(fort.includes(n) ? 'fort' : '', n, () => { if (E.ecran === 'niveau' && E.niveau === n) { E.vue = 'etages'; ecran('accueil'); } else ecran('niveau', { niveau: n }); }, { 'aria-pressed': E.ecran === 'niveau' && E.niveau === n, 'aria-label': `${n}, ${x().niv[n][0]}` })));
-  const app = ['trajet', 'depart'].includes(E.ecran); $('#titre').style.visibility = app ? 'hidden' : ''; $('#bAide').hidden = app;
+  const app = ['trajet', 'depart'].includes(E.ecran); $('#titre').style.visibility = app ? 'hidden' : ''; $('#bAide').hidden = app; $('#titre').textContent = E.ecran === 'vue' ? x().mv.titre : E.ecran === 'voir' ? x().onglets.voir : x().titre;
+  const on = $('#onglets'), montre = !!E.tour && !['trajet', 'depart', 'place', 'langue', 'choix'].includes(E.ecran), la = PAYSAGE.includes(E.ecran) ? E.ecran : 'guide'; on.hidden = !montre; $('#page').classList.toggle('onglets', montre); $('#page').classList.toggle('terrasse', E.ecran === 'voir'); on.replaceChildren(...[['guide', 'pas'], ['vue', 'fenetreI'], ['voir', 'oeilI']].map(([k, i]) => bouton('', [ico(i), el('span', '', x().onglets[k])], () => { if (k === la && k !== 'guide') { P.scrollTop = 0; return; } ecran(k === 'guide' ? 'accueil' : k); }, la === k ? { 'aria-current': 'page' } : {})));
 }
 function langue() { const h = document.documentElement; h.lang = E.l; h.dir = E.l === 'ar' ? 'rtl' : 'ltr'; $('#titre').textContent = document.title = x().titre; { const r = $('#charge').classList.contains('rate'); $('#chargeT').textContent = r ? x().echec : x().charge; $('#reessai').textContent = x().reessai; } $('#bLangue').textContent = E.l === 'ar' ? 'ع' : E.l.toUpperCase(); $('#bLangue').setAttribute('aria-label', x().langue); $('#bAide').setAttribute('aria-label', x().aide); $('#etg').setAttribute('aria-label', x().etages); }
 $('#bAide').onclick = () => ecran('aide'); $('#bLangue').onclick = () => { if (E.ecran !== 'langue') E.avant = E.ecran; ecran('langue'); };
 
-addEventListener('keydown', e => { if (e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'Escape' && !['accueil', 'choix'].includes(E.ecran)) ecran(E.ecran === 'depart' ? 'trajet' : E.tour ? 'accueil' : 'choix'); const s = { ArrowRight: 1, ArrowLeft: -1 }[e.key] * (E.l === 'ar' ? -1 : 1); if (s && E.ecran === 'trajet' && E.r.etapes[E.i + s]) aller(E.i + s); });
+addEventListener('keydown', e => { if (e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'Escape' && V_.quitterPlein()) return; if (e.key === 'Escape' && !['accueil', 'choix'].includes(E.ecran)) ecran(E.ecran === 'depart' ? 'trajet' : E.tour ? 'accueil' : 'choix'); const s = { ArrowRight: 1, ArrowLeft: -1 }[e.key] * (E.l === 'ar' ? -1 : 1); if (s && E.ecran === 'trajet' && E.r.etapes[E.i + s]) aller(E.i + s); });
 
 // ——— Place libre pour la 3D ———
 let cote = false; function mesurer() {
-  cote = matchMedia('(min-width:900px),(orientation:landscape) and (max-height:560px)').matches; const s = $('#scene').getBoundingClientRect(), p = cote ? 0 : P.getBoundingClientRect().height, haut = E.ecran === 'trajet' ? parseFloat(getComputedStyle($('#haut')).top) + 6 : $('#haut').getBoundingClientRect().bottom - s.top; for (const q of ['#vues', '#etg']) $(q).style.bottom = p + 12 + 'px'; $('#charge').style.bottom = p + 'px';
+  cote = matchMedia('(min-width:900px),(orientation:landscape) and (max-height:560px)').matches; const s = $('#scene').getBoundingClientRect(), p = cote || document.body.classList.contains('plein') ? 0 : s.bottom - P.getBoundingClientRect().top, haut = E.ecran === 'trajet' ? parseFloat(getComputedStyle($('#haut')).top) + 6 : $('#haut').getBoundingClientRect().bottom - s.top; for (const q of ['#vues', '#etg', '#fenB']) $(q).style.bottom = p + 12 + 'px'; Object.assign(libre3D, { w: s.width, h: s.height, haut: document.body.classList.contains('plein') ? 0 : haut, bas: p }); if (PAYSAGE.includes(E.ecran)) { V_?.dimension(s.width, s.height, libre3D.haut, p); return; } $('#charge').style.bottom = p + 'px';
   const libre = s.height - p - haut - 34, taille = () => { const n = $('#etg').children.length || 10; return Math.min(44, (libre - (n - 1) * 3 - 14) / n); }; for (const b of [...$('#etg').children]) if (taille() < 33 && /^(P[12]|B1)$/.test(b.textContent) && b.getAttribute('aria-pressed') !== 'true') b.remove(); const te = Math.max(27, taille()); $('#etg').style.setProperty('--te', te + 'px'); $('#etg').style.setProperty('--ge', te < 34 ? '2px' : '4px'); { const c = $('#bLangue').getBoundingClientRect(); if (M) M.zones.coin = { x: c.left - s.left - 4, y: c.top - s.top - 4, l: c.width + 8, h: c.height + 8, sy: 0 }; } const eg = $('#etg').hidden ? 0 : $('#etg').offsetWidth + 14, rtl = E.l === 'ar', noms = E.ecran === 'accueil' ? { etages: 56, escalators: 150 }[E.vue] || 0 : 0; M?.dimension(s.width, s.height, haut + 2, p + (E.ecran === 'accueil' || E.ecran === 'niveau' ? 66 : 8), rtl ? eg : noms, rtl ? 0 : eg); // noms : colonne des étages, à gauche
 }
-let cadreT = 0; const recadrer = () => { clearTimeout(cadreT); cadreT = setTimeout(() => { mesurer(); vue3D(true); }, 120); }; addEventListener('resize', recadrer); let hP = 0; new ResizeObserver(() => { const h = P.offsetHeight; if (Math.abs(h - hP) > 3) { hP = h; mesurer(); } }).observe(P);
+let cadreT = 0; const recadrer = () => { clearTimeout(cadreT); cadreT = setTimeout(() => { mesurer(); if (!PAYSAGE.includes(E.ecran)) vue3D(true); }, 120); }; addEventListener('resize', recadrer); let hP = 0; new ResizeObserver(() => { const h = P.offsetHeight; if (Math.abs(h - hP) > 3) { hP = h; mesurer(); } }).observe(P);
 
 // ——— Ce que la maquette montre pour chaque écran ———
 const pastille = (texte, o = {}) => { const e = o.f ? bouton('et ' + (o.c || ''), null, o.f) : el('span', 'et ' + (o.c || '')); if (o.n) e.append(el('b', '', o.n)); else if (o.coul) e.append(el('i')); if (texte) e.append(el('span', '', texte)); if (o.coul) e.style.setProperty('--c', o.coul); if (E.l === 'ar') e.dir = 'rtl'; return e; };
@@ -143,6 +146,7 @@ const flechesEsc = n => ESCALATORS.flatMap((k, i) => k.monte && k.a === n ? [{ i
 let ledT = 0; function led(e) { cancelAnimationFrame(ledT); if (e.type !== 'asc') return; const F = [e.de, e.a].some(n => n === 'M2' || n === 'S2'), l = NIVEAUX.map(n => [F && { P8: 'M2', P6: 'S2' }[n.id] || n.id, n.zo]), va = () => { const s = $('#led'), h = M.niv(); if (!s || E.ecran !== 'trajet') return; if (h != null) { const haut = (T()?.un || T()?.id === 'maqam' ? 170 : 270), n = h > haut + 6 ? null : l.reduce((a, b) => Math.abs(b[1] - h) < Math.abs(a[1] - h) ? b : a)[0], v = n || 'CH'; if (s.dataset.v !== v) { s.dataset.v = v; s.replaceChildren(ico(e.sens > 0 ? 'monter' : 'descendre'), n ? el('span', '', n) : ico('lit')); s.lastChild.style && (s.lastChild.style.width = n ? '' : '30px', s.lastChild.style.height = n ? '' : '30px'); } } ledT = requestAnimationFrame(va); }; va(); }
 
 // ——— Départ ———
+V_ = creerEcranVue({ $, el, ico, bouton, garde, x, E, ecran, partir, nomBref, mesurer, lien, fige: params.has('fige'), M: () => M, libre: () => libre3D, mobile: () => matchMedia('(pointer:coarse)').matches || innerWidth < 760 });
 langue(); { let d = null; try { d = JSON.parse(garde.lire('trajet', '')); } catch { /* rien à reprendre */ } if (d && d.o === E.tour && Date.now() - d.t < 27e5) { const r = chemin(d.d, d.b, d.m); if (r?.etapes[d.i]) { Object.assign(E, { dep: d.d, but: d.b, r, i: d.i, mode: d.m }); E.ecran = 'trajet'; } } }
 dessiner();
 let essai = 0; async function demarrer() {
@@ -151,7 +155,7 @@ let essai = 0; async function demarrer() {
     await Promise.race([Promise.all(['700 40px "Readex Pro"', '600 40px "Readex Pro"', '600 40px "El Messiri"'].map(f => document.fonts.load(f, 'GF زمزم'))), new Promise(r => setTimeout(r, 2500))]).catch(() => { /* lettres du système */ });
     const { charger } = await import('./three.js'); await charger(essai++); const { creerMaquette } = await import('./maquette.js'), mobile = matchMedia('(pointer:coarse)').matches || innerWidth < 760; M = creerMaquette($('#vue'), $('#calque'), { mobile, densite: +params.get('d') || 0 }); M.habiller(E.sexe); M.surFin = () => $('#bSuite')?.classList.add('appel');
     M.surTape = o => { if (['trajet', 'depart', 'langue', 'aide', 'perdu', 'priere', 'parking', 'place'].includes(E.ecran) || E.vue === 'escalators') return; if (o.dehors) { if (E.ecran === 'accueil') { E.vue = 'etages'; ecran('accueil'); } } else if (o.tour) choisirTour(o.tour); else if (o.niveau && E.ecran === 'accueil') ecran('niveau', { niveau: o.niveau === 'P8' && T()?.id === 'horloge' ? 'M2' : o.niveau }); };
-    barres(); mesurer(); vue3D(true); M.pas(.001); Object.assign(M.C, M.B); M.pas(.001); M.rendre(); if (!params.has('fige')) M.lancer(); C.classList.add('fini'); window.tours = { M, E, ecran, partir, aller, choisirTour, langue: l => { E.l = l; langue(); dessiner(); } };
+    barres(); mesurer(); if (!PAYSAGE.includes(E.ecran)) vue3D(true); M.pas(.001); Object.assign(M.C, M.B); M.pas(.001); M.rendre(); if (!params.has('fige')) M.lancer(); C.classList.add('fini'); if (PAYSAGE.includes(E.ecran)) V_.ouvrir(); window.tours = { M, E, V: V_, ecran, partir, aller, choisirTour, langue: l => { E.l = l; langue(); dessiner(); } };
   } catch (e) { console.error(e); M = null; C.classList.add('rate'); $('#chargeT').textContent = x().echec; }
 }
-$('#reessai').onclick = demarrer; addEventListener('online', () => { if ($('#charge').classList.contains('rate')) demarrer(); }); demarrer();
+$('#reessai').onclick = () => M && PAYSAGE.includes(E.ecran) ? V_.ouvrir() : demarrer(); addEventListener('online', () => { if ($('#charge').classList.contains('rate')) demarrer(); }); demarrer();
