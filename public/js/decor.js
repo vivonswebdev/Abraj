@@ -11,7 +11,7 @@ function dansCadre(p) { // garde ce qui tient sur le socle
 }
 const TEINTES = { '#3d696b': '#2f7a68', '#aca392': '#dccfb6', '#bba57c': '#d8c49c', '#786c57': '#b7a482', '#544c37': '#aa9d83', '#787d79': '#9aa09c', '#5e454b': '#84705f', '#9e7c62': '#c7ae8a', '#9b8278': '#c6b197' };
 
-// portail de la porte 1 et ses deux minarets ; sert aussi, en réduction, au bout du parvis de l'étage P0
+// portail de la porte 1 et ses deux minarets ; sert aussi, en réduction, au bout du parvis de l'étage GF
 export function porteHaram(lot, or, x, y, nx, ny, k = 1) {
   const tx = -ny, ty = nx, B = hex('#efe9dc'), G_ = hex('#cfc7b6'), OR = hex('#d2a64a'), N = hex('#2b1d10'), a = Math.atan2(ty, tx), P = (u, d, h) => V(x + tx * u * k + nx * d * k, y + ty * u * k + ny * d * k, h * k);
   lot.boite(x - nx * 3 * k, y - ny * 3 * k, 13 * k, 4.4 * k, 0, 30 * k, B, a); lot.boite(x - nx * 3 * k, y - ny * 3 * k, 13.8 * k, 5 * k, 30 * k, 31.6 * k, G_, a);
