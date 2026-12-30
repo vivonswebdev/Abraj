@@ -37,7 +37,7 @@ function graphe(T, dep, O) {
 
   for (const k in LIEUX) if (!N[k]) noeud(k, LIEUX[k].p, LIEUX[k].n);
   if (O.voiture) noeud('voiture', O.voiture === 'B2' ? LIEUX.parking.p : [HALL, -404], O.voiture);
-  const auParc = a => net([...parGalerie(N[a].p, [HALL, -434]), [-92, -448], LIEUX.parking.p]), VERS_K0 = [LIEUX.parking.p, [-92, -448], [HALL, -430], [HALL, -414], [-92, -380], [-101, -366], N.k0.p]; // le parking est derrière les ascenseurs de l'Horloge
+  const auParc = a => { const q = N[a].p; return q[0] < -85 && q[1] < -420 ? [q, [-92, -450], LIEUX.parking.p] : net([...parGalerie(q, [HALL, -434]), [-92, -448], LIEUX.parking.p]); }, VERS_K0 = [LIEUX.parking.p, [-92, -448], [HALL, -430], [HALL, -414], [-92, -380], [-101, -366], N.k0.p]; // le parking est derrière les ascenseurs de l'Horloge
   marche('eP1', 'courses', 'courses', 'chercheEsc'); marche('eP3', 'manger', 'manger', 'chercheEsc', droit('eP3', 'manger')); marche('eP4', 'wc', 'wc', 'chercheEsc', droit('eP4', 'wc'));
   marche('eP9', 'priereH', 'priereH', 'chercheEsc'); marche('eP9', 'musee', 'musee', 'chercheEsc', [N.eP9.p, [-88, -404], [-88, -456], N.musee.p]); marche('eP10', 'priereF', 'priereF', 'chercheEsc', [N.eP10.p, [HALL, -418], [HALL, -370], N.priereF.p]); marche('eP11', 'shorfa', 'shorfa', 'chercheEsc');
   marche('portail', 'infos', 'infos', 'versSortie', [PORTAIL, [HALL, -342], [HALL, -372], N.infos.p]); marche('eGF', 'infos', 'infos', 'versEsc', [N.eGF.p, [HALL, -378], N.infos.p]);
