@@ -1,5 +1,5 @@
 // Calcul d'un trajet dans les tours : un petit graphe (parvis, halls, ascenseurs, escalators), le plus court chemin, puis des étapes.
-import { TOURS, tour, niveauReel, LIEUX, MUSEE, VUE, VITRES, ESCALATORS, PORTE1, PORTAIL, NIVEAUX } from './donnees.js';
+import { TOURS, tour, niveauReel, LIEUX, MUSEE, VUE, VITRES, ESCALATORS, PARKING, PORTE1, PORTAIL, NIVEAUX } from './donnees.js';
 
 const HALL = -70; // axe de la grande galerie
 const devant = (a, d = 12) => [a.s[0] + a.n[0] * d, a.s[1] + a.n[1] * d];
@@ -30,18 +30,19 @@ function graphe(T, dep, O) {
   marche('haram', 'portail', 'sortirHaram', 'versHaram', [PORTE1, [-44, -215], [-58, -275], PORTAIL], { dehors: 1 });
 
   // escalators : un point par étage, là où l'on pose le pied
-  ESCALATORS.forEach((s, i) => { if (s.monte) return; if (!N['e' + s.de]) noeud('e' + s.de, [s.x, s.y0], s.de); if (!N['e' + s.a]) noeud('e' + s.a, [s.x, s.y1], s.a); lien('e' + s.de, 'e' + s.a, { type: 'esc', cle: 'esc', esc: i, w: 45 }); });
+  ESCALATORS.forEach((s, i) => { if (s.monte) return; if (!N['e' + s.de]) noeud('e' + s.de, [s.x, s.y0], s.de); if (!N['e' + s.a]) noeud('e' + s.a, [s.x, s.y1], s.a); lien('e' + s.de, 'e' + s.a, { type: 'esc', cle: 'esc', esc: i, w: s.sur ? 45 : 320 }); }); // un escalator jamais signalé n'est proposé que si on le demande
   { const g = ESCALATORS.find(s => s.de === 'GF'); N.eGF.p = [g.x, g.y0]; }
   { const i = ESCALATORS.findIndex(s => s.monte), s = ESCALATORS[i]; noeud('k0', [s.x, s.y0], 'B2'); noeud('k1', [s.x, s.y1], 'GF'); lien('k0', 'k1', { type: 'esc', cle: 'escB2', esc: i, w: 60, seul: 1 }); marche('k1', 'haram', 'versHaramB2', '', [N.k1.p, ...PARVIS_B2], { seul: 1 }); marche('k1', 'portail', 'versEntree', '', [N.k1.p, [-101, -298], [-84, -296], [-72, -308], PORTAIL], { seul: 1 }); }
   marche('portail', 'eGF', 'versEsc', 'versSortie', [PORTAIL, [HALL, -342], [HALL, -376], N.eGF.p]);
 
-  for (const k in LIEUX) if (!N[k]) noeud(k, LIEUX[k].p, LIEUX[k].n);
-  if (O.voiture) noeud('voiture', O.voiture === 'B2' ? LIEUX.parking.p : [HALL, -404], O.voiture);
+  const parc = PARKING.includes(O.parc) ? O.parc : LIEUX.parking.n, garee = PARKING.includes(O.voiture); // niveau du parking où l'on va ou d'où l'on vient
+  for (const k in LIEUX) if (!N[k]) noeud(k, LIEUX[k].p, k === 'parking' ? parc : LIEUX[k].n);
+  if (O.voiture) noeud('voiture', garee ? LIEUX.parking.p : [HALL, -404], O.voiture);
   const auParc = a => { const q = N[a].p; return q[0] < -85 && q[1] < -420 ? [q, [-92, -450], LIEUX.parking.p] : net([...parGalerie(q, [HALL, -434]), [-92, -448], LIEUX.parking.p]); }, VERS_K0 = [LIEUX.parking.p, [-92, -448], [HALL, -430], [HALL, -414], [-92, -380], [-101, -366], N.k0.p]; // le parking est derrière les ascenseurs de l'Horloge
   marche('eP1', 'courses', 'courses', 'chercheEsc'); marche('eP3', 'manger', 'manger', 'chercheEsc', droit('eP3', 'manger')); marche('eP4', 'wc', 'wc', 'chercheEsc', droit('eP4', 'wc'));
   marche('eP9', 'priereH', 'priereH', 'chercheEsc'); marche('eP9', 'musee', 'musee', 'chercheEsc', [N.eP9.p, [-88, -404], [-88, -456], N.musee.p]); marche('eP10', 'priereF', 'priereF', 'chercheEsc', [N.eP10.p, [HALL, -418], [HALL, -370], N.priereF.p]); marche('eP11', 'shorfa', 'shorfa', 'chercheEsc');
   marche('portail', 'infos', 'infos', 'versSortie', [PORTAIL, [HALL, -342], [HALL, -372], N.infos.p]); marche('eGF', 'infos', 'infos', 'versEsc', [N.eGF.p, [HALL, -378], N.infos.p]);
-  marche('taxi', 'k0', 'versEscB2', '', [N.taxi.p, [-92, -376], [-101, -366], N.k0.p], { seul: 1 }); marche('parking', 'k0', 'versEscB2', '', VERS_K0, { seul: 1 });
+  marche('taxi', 'k0', 'versEscB2', '', [N.taxi.p, [-92, -376], [-101, -366], N.k0.p], { seul: 1 }); if (parc === 'B2') marche('parking', 'k0', 'versEscB2', '', VERS_K0, { seul: 1 });
 
   // ascenseurs réservés au musée, et ceux qui montent à P13
   for (const [k, L, bas, haut, but] of [['m', { ...MUSEE, id: 'musee' }, 'versMusee', 'ascMusee', 'musee'], ['w', { ...VUE, id: 'vue' }, 'versVue', 'ascVue', 'p13']]) {
@@ -55,8 +56,8 @@ function graphe(T, dep, O) {
   const Z = tour('zamzam'), gen = { ...Z.a, id: 'zamzam' }, fz = devant(Z.a);
   for (const n of ['GF', ...COMMUNS]) noeud('g' + n, fz, n); for (const n of COMMUNS) asc('gGF', 'g' + n, 'ascGen', gen, { w: 175 });
   marche('portail', 'gGF', 'versGen', 'versSortie', [PORTAIL, [HALL, -342], [HALL, fz[1]], fz]); marche('eGF', 'gGF', 'versGen', 'versEsc', [N.eGF.p, [HALL, -384], [HALL, fz[1]], fz]); marche('infos', 'gGF', 'versGen', 'infos'); for (const k of ['m', 'w']) marche('gGF', k + 'GF', k === 'm' ? 'versMusee' : 'versVue', 'versGen');
-  marche('gP9', 'priereH', 'priereH', 'chercheGen'); marche('gP10', 'priereF', 'priereF', 'chercheGen'); marche('gP11', 'shorfa', 'shorfa', 'chercheGen'); marche('gB2', 'taxi', 'taxi', 'chercheGen'); marche('gB2', 'parking', 'parking', 'chercheGen', auParc('gB2'));
-  for (const n of ['P9', 'P10', 'P11', 'B1']) marche('g' + n, 'e' + n, 'chercheEsc', 'chercheGen'); if (O.voiture) marche('g' + O.voiture, 'voiture', 'voiture', 'chercheGen', O.voiture === 'B2' ? auParc('gB2') : undefined); marche('e' + O.voiture, 'voiture', 'voiture', 'chercheEsc'); marche('v' + O.voiture, 'voiture', 'voiture', 'chercheVitre'); if (O.voiture === 'B2') marche('voiture', 'k0', 'versEscB2', '', VERS_K0, { seul: 1 });
+  marche('gP9', 'priereH', 'priereH', 'chercheGen'); marche('gP10', 'priereF', 'priereF', 'chercheGen'); marche('gP11', 'shorfa', 'shorfa', 'chercheGen'); marche('gB2', 'taxi', 'taxi', 'chercheGen'); marche('g' + parc, 'parking', 'parking', 'chercheGen', auParc('g' + parc)); if (parc === 'B1') marche('eB1', 'parking', 'parking', 'chercheEsc', auParc('eB1'));
+  for (const n of ['P9', 'P10', 'P11', 'B1']) marche('g' + n, 'e' + n, 'chercheEsc', 'chercheGen'); if (O.voiture) marche('g' + O.voiture, 'voiture', 'voiture', 'chercheGen', garee ? auParc('g' + O.voiture) : undefined); marche('e' + O.voiture, 'voiture', 'voiture', 'chercheEsc', O.voiture === 'B1' ? auParc('eB1') : undefined); marche('v' + O.voiture, 'voiture', 'voiture', 'chercheVitre'); if (O.voiture === 'B2') marche('voiture', 'k0', 'versEscB2', '', VERS_K0, { seul: 1 });
 
   if (T) {
     const f = devant(T.a), A = { ...T.a, id: T.id };
@@ -78,8 +79,8 @@ function graphe(T, dep, O) {
     }
     marche('aGF', 'eGF', 'versEsc', 'versAscIci', net([f, ...[...coude(f)].reverse(), [HALL, -384], N.eGF.p])); marche('aGF', 'infos', 'infos', 'versAscIci'); marche('aGF', 'vGF', 'versVitre', 'versAscIci'); for (const k of ['m', 'w']) marche('aGF', k + 'GF', k === 'm' ? 'versMusee' : 'versVue', 'versAscIci');
     marche('aGF', 'gGF', 'versGen', 'versAscIci'); // au même endroit pour Zamzam : pas d'étape
-    for (const [n, b] of [['P9', 'priereH'], ['P10', 'priereF'], ['P3', 'manger'], ['P4', 'wc'], ['B2', 'taxi'], ['B2', 'parking'], ['P11', 'shorfa'], ['P9', 'eP9'], ['P10', 'eP10'], ['P11', 'eP11'], ['P3', 'eP3'], ['P4', 'eP4']]) marche('a' + n, b, b[0] === 'e' ? 'chercheEsc' : b, 'chercheAsc', b === 'parking' && N['a' + n] ? auParc('a' + n) : undefined);
-    if (O.voiture) marche('a' + O.voiture, 'voiture', 'voiture', 'chercheAsc', O.voiture === 'B2' && N.aB2 ? auParc('aB2') : undefined);
+    for (const [n, b] of [['P9', 'priereH'], ['P10', 'priereF'], ['P3', 'manger'], ['P4', 'wc'], ['B2', 'taxi'], [parc, 'parking'], ['P11', 'shorfa'], ['P9', 'eP9'], ['P10', 'eP10'], ['P11', 'eP11'], ['P3', 'eP3'], ['P4', 'eP4']]) marche('a' + n, b, b[0] === 'e' ? 'chercheEsc' : b, 'chercheAsc', b === 'parking' && N['a' + n] ? auParc('a' + n) : undefined);
+    if (O.voiture) marche('a' + O.voiture, 'voiture', 'voiture', 'chercheAsc', garee && N['a' + O.voiture] ? auParc('a' + O.voiture) : undefined);
     if (N.aS2) { noeud('priereS2', [-70, -482], 'S2'); marche('aS2', 'priereS2', 'priereS2', 'chercheAsc', [f, [-94, -450], [-94, -480], N.priereS2.p]); }
   }
 
@@ -101,7 +102,7 @@ function graphe(T, dep, O) {
       if (bas) { vers('portail', 'versSortie', [c, [HALL, -342], PORTAIL]); vers('mGF', 'versMusee'); vers('wGF', 'versVue'); for (const [k, id] of [['y', 'marwa'], ['z', 'horloge']]) marche('ici', k + 'GF', 'versAutre', 'versAutre', undefined, { v: id }); }
       if (dep === 'P13') vers('wP13', 'chercheVue'); if (dep === 'P11') vers('albayt', 'albayt', [c, [HALL, -376], [-38, -376], [-38, -361], N.albayt.p]);
       if (dep === 'B2') vers('k0', 'versEscB2', [c, [-92, -380], [-101, -366], N.k0.p]);
-      for (const k in LIEUX) if (!['haram', 'portail'].includes(k) && LIEUX[k].n === dep) vers(k, k, k === 'musee' ? [c, [-88, -404], [-88, -456], N.musee.p] : k === 'parking' ? auParc('ici') : undefined); if (O.voiture === dep) vers('voiture', 'voiture', dep === 'B2' ? auParc('ici') : undefined);
+      for (const k in LIEUX) if (!['haram', 'portail'].includes(k) && N[k].n === dep) vers(k, k, k === 'musee' ? [c, [-88, -404], [-88, -456], N.musee.p] : k === 'parking' ? auParc('ici') : undefined); if (O.voiture === dep) vers('voiture', 'voiture', garee ? auParc('ici') : undefined);
     }
   }
   return { N, E };
