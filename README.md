@@ -15,6 +15,7 @@ Site statique, sans compilation. Tout est dans `public/`.
 | Fichier | Rôle |
 |---|---|
 | `js/donnees.js` | Étages, tours, ascenseurs, escalators, lieux, points de vue, sources |
+| `js/plan.js` | Plan simplifié de B2 à P4 : blocs, atrium, couloirs, rampes, escaliers de secours, et chemin à pied d'un point à un autre |
 | `js/trajet.js` | Calcul des trajets et des deux variantes (ascenseur ou escalator) |
 | `js/textes.js`, `js/textes-lieux.js` | Tous les textes, une langue par bloc |
 | `js/app.js`, `js/ecran-vue.js` | Écrans |
@@ -28,7 +29,7 @@ Site statique, sans compilation. Tout est dans `public/`.
 ```sh
 node outils/version.mjs            # prépare le mode sans réseau
 python3 -m http.server -d public   # puis http://localhost:8000
-node tests/trajets.mjs             # tous les trajets, dans les trois modes
+node tests/trajets.mjs             # tous les trajets, dans les trois modes, et aucun chemin dans un mur
 node tests/textes.mjs              # tous les textes, dans les quatre langues
 ```
 

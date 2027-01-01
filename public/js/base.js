@@ -37,9 +37,9 @@ export class Lot {
       for (let i = 0; i < n; i++) { const a = s + i * 2; this.k.push(a, a + 2, a + 3, a, a + 3, a + 1); }
     }
   }
-  plat(poly, h, col = W1, uv = p => [p[0] / 8, p[1] / 8], bas = false) {
-    const co = ccw(poly).map(p => new THREE.Vector2(p[0], p[1])), i0 = this.p.length / 3; for (const p of co) { this.p.push(p.x, h, -p.y); this.n.push(0, bas ? -1 : 1, 0); this.c.push(...col); this.u.push(...uv([p.x, p.y])); }
-    for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(co, [])) bas ? this.k.push(i0 + a, i0 + c, i0 + b) : this.k.push(i0 + a, i0 + b, i0 + c);
+  plat(poly, h, col = W1, uv = p => [p[0] / 8, p[1] / 8], bas = false, trous = []) { // trous : contours découpés dans la surface
+    const v2 = l => l.map(p => new THREE.Vector2(p[0], p[1])), co = v2(ccw(poly)), tr = trous.map(t => v2([...ccw(t)].reverse())), i0 = this.p.length / 3; for (const p of [co, ...tr].flat()) { this.p.push(p.x, h, -p.y); this.n.push(0, bas ? -1 : 1, 0); this.c.push(...col); this.u.push(...uv([p.x, p.y])); }
+    for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(co, tr)) bas ? this.k.push(i0 + a, i0 + c, i0 + b) : this.k.push(i0 + a, i0 + b, i0 + c);
   }
   // murs d'un contour ; su et sv : taille du motif en mètres
   murs(poly, z0, z1, col, su, sv, v0 = 0) { const p = ccw(poly); p.forEach((a, i) => { const b = p[(i + 1) % p.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]); this.quad(V(...a, z0), V(...b, z0), V(...b, z1), V(...a, z1), [0, v0, L < su * .5 ? .06 : Math.max(1, Math.round(L / su)), v0 + (z1 - z0) / sv], col); }); }
