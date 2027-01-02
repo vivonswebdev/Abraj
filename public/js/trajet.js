@@ -2,6 +2,7 @@
 // de l'un à l'autre à pied, le plus court chemin, puis des étapes.
 import { TOURS, tour, niveauReel, LIEUX, MUSEE, VUE, VITRES, ESCALATORS, PARKING, PORTE1, PORTAIL, NIVEAUX, attente } from './donnees.js';
 import { chemin } from './plan.js';
+import { BOUTIQUES } from './boutiques.js';
 
 const long = p => p.reduce((s, q, i) => i ? s + Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0, 0);
 const net = p => p.filter((q, i) => !i || Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) > .5);
@@ -13,6 +14,8 @@ const MILIEU = n => n === 'GF' ? [-62, -384] : n === 'B1' ? [-90, -394] : n === 
 const LOBBY = { zamzam: [[-108.5, -436], [-126, -444]], hajar: [[-17.4, -434], [-4, -446]], marwa: [[-16, -370]], safa: [[-108.5, -364], [-122, -358]], horloge: [[-56, -489]], maqam: [] };
 const AJYAD = [[4, -210], [40, -258], [52, -300], [80, -372], [98, -418], [90, -431]];
 const KHALIL = [[-100, -212], [-150, -276], [-178, -328], [-212, -386], [-234, -424]];
+// boutiques du dehors : de la porte 1, ou de la sortie des tours, jusqu'à la façade ouest que l'on longe sans entrer
+const PAR_HARAM = [[-44, -215], [-98, -256], [-149, -284.5]], PAR_SORTIE = [[-62, -302], [-84, -296.5], [-114, -293], [-134, -278.5], [-149, -284.5]];
 const TAXI_EST = [-27.3, -404]; // les taxis s'arrêtent des deux côtés de la route : on reste sur le trottoir de sa tour
 const COMMUNS = ['B2', 'B1', 'P5', 'P6', 'P7', 'P8', 'P9', 'P10', 'P11', 'P12']; // étages demandés à « l'ascenseur le plus proche »
 
@@ -38,6 +41,12 @@ function graphe(T, dep, O) {
   const parc = PARKING.includes(O.parc) ? O.parc : LIEUX.parking.n; // niveau du parking où l'on va ou d'où l'on vient
   for (const k in LIEUX) if (!N[k]) noeud(k, k === 'taxi' && T && (T.id === 'marwa' || T.id === 'hajar') ? TAXI_EST : LIEUX[k].p, k === 'parking' ? parc : k === 'wc' && dep === 'P4' ? 'P4' : LIEUX[k].n, k);
   if (O.voiture) noeud('voiture', PARKING.includes(O.voiture) ? LIEUX.parking.p : MILIEU(O.voiture), O.voiture, 'voiture');
+
+  // commerces utiles : ceux du dedans se rejoignent par les couloirs, ceux du dehors en longeant les tours
+  for (const B of BOUTIQUES) if (!B.but) {
+    if (!B.dehors) { noeud(B.id, B.p, B.n, 'boutique', { bout: B.id }); continue; }
+    noeud(B.id, B.p, B.n, '', seul); for (const [a, pts, cle] of [['haram', PAR_HARAM, 'boutique'], ['portail', PAR_SORTIE, 'boutiqueS']]) marche(a, B.id, cle, '', [N[a].p, ...pts, B.p], { dehors: 1, seul: 1, bout: B.id });
+  }
 
   // ascenseurs réservés au musée, et ceux qui montent à P13
   for (const [k, L, bas, haut, monte] of [['m', { ...MUSEE, id: 'musee' }, 'versMusee', 'chercheMusee', 'ascMusee'], ['w', { ...VUE, id: 'vue' }, 'versVue', 'chercheVue', 'ascVue']]) { const f = attente(L); for (const n of L.arrets) noeud(k + n, f, n, n === 'GF' ? bas : haut); tous(k, L, L.arrets, monte); }
@@ -77,12 +86,12 @@ function graphe(T, dep, O) {
   }
   return { N, E };
 }
-const FINS = new Set(['infos', 'courses', 'manger', 'wc', 'priereH', 'priereF', 'priereS2', 'taxi', 'parking', 'voiture', 'musee', 'recep', 'shorfa', 'albayt', 'terrasseF', 'p13']); // on y arrive, on n'y passe pas
+const FINS = new Set(['infos', 'courses', 'manger', 'wc', 'priereH', 'priereF', 'priereS2', 'taxi', 'parking', 'voiture', 'musee', 'recep', 'shorfa', 'albayt', 'terrasseF', 'p13', ...BOUTIQUES.map(b => b.id)]); // on y arrive, on n'y passe pas
 const RESERVES = { mGF: ['musee'], wGF: ['p13'], yGF: ['albayt'], zGF: ['terrasseF'] };
 const PAS = 6; // un peu de peine par marche, pour ne pas couper un même chemin en deux étapes
 
 // mode : auto (le plus simple), esc (l'escalator dès qu'il existe), asc (sans escalator : fauteuil, poussette, valises)
-// rend { etapes: [{ type, cle, n, de, a, pts, lift, escs, dehors, v, ou }], but, poids } ou null si le but n'existe pas pour cette tour
+// rend { etapes: [{ type, cle, n, de, a, pts, lift, escs, dehors, v, ou, bout }], but, poids } ou null si le but n'existe pas pour cette tour
 export function trajet(dep, but, T, mode = 'auto', O = {}) {
   if (T?.id === 'horloge' && (but === 'priereH' || but === 'priereF')) but = 'priereS2';
   const { N, E } = graphe(T, dep, O), d0 = niveauReel(dep) ? 'ici' : dep; if (!N[d0] || !N[but]) return null; if (d0 === but) return { etapes: [], but };
@@ -91,7 +100,7 @@ export function trajet(dep, but, T, mode = 'auto', O = {}) {
     let u = null; for (const k in D) if (!fait.has(k) && (u === null || D[k] < D[u])) u = k; if (u === null || u === but) break; fait.add(u);
     if (u !== d0 && (FINS.has(u) || RESERVES[u] && !RESERVES[u].includes(but) && avant[u].type !== 'asc')) continue;
     for (const e of E) if (e.a === u && !(mode === 'asc' && e.type === 'esc')) voir(u, e, e.w + (e.type === 'asc' && mode === 'esc' ? 2000 : 0));
-    const a = N[u]; if (!a.clos) for (const k in N) { const b = N[k]; if (k === u || b.n !== a.n || b.prive || fait.has(k) || mode === 'asc' && b.esc) continue; const pts = chemin(a.p, b.p, a.n); if (!pts) continue; const cle = typeof b.va === 'function' ? b.va(a) : b.va; voir(u, { a: u, b: k, type: 'marche', cle, pts, v: b.v, ou: b.ou }, long(pts) + (cle === 'suite' ? 0 : PAS)); }
+    const a = N[u]; if (!a.clos) for (const k in N) { const b = N[k]; if (k === u || b.n !== a.n || b.prive || fait.has(k) || mode === 'asc' && b.esc) continue; const pts = chemin(a.p, b.p, a.n); if (!pts) continue; const cle = typeof b.va === 'function' ? b.va(a) : b.va; voir(u, { a: u, b: k, type: 'marche', cle, pts, v: b.v, ou: b.ou, bout: b.bout }, long(pts) + (cle === 'suite' ? 0 : PAS)); }
   }
   if (!(but in avant)) return null;
   const L = []; for (let u = but; u !== d0; u = avant[u].a) L.unshift(avant[u]);
@@ -102,7 +111,7 @@ export function trajet(dep, but, T, mode = 'auto', O = {}) {
     if (e.type === 'esc' && p?.type === 'esc') { p.escs.push([e.esc, e.inv ? -1 : 1]); p.a = a.n; continue; } // plusieurs escalators de suite : une seule étape
     if (e.type === 'marche' && long(e.pts) < 3) continue;
     const parvis = e.cle === 'versHaram'; // au retour, on suit le parvis de la maquette ouverte : les tours ne cachent pas le chemin
-    etapes.push({ type: e.type, cle: e.cle, n: de.n, de: de.n, a: a.n, pts: parvis ? [PORTAIL, [-53, -270], [-42, -222], [-38, -196]] : e.pts && net(e.pts), lift: e.lift, escs: e.type === 'esc' ? [[e.esc, e.inv ? -1 : 1]] : undefined, dehors: !!e.dehors && !parvis, v: e.v, ou: e.ou, sens: e.type === 'marche' ? 0 : Math.sign(rang(a.n) - rang(de.n)) });
+    etapes.push({ type: e.type, cle: e.cle, n: de.n, de: de.n, a: a.n, pts: parvis ? [PORTAIL, [-53, -270], [-42, -222], [-38, -196]] : e.pts && net(e.pts), lift: e.lift, escs: e.type === 'esc' ? [[e.esc, e.inv ? -1 : 1]] : undefined, dehors: !!e.dehors && !parvis, v: e.v, ou: e.ou, bout: e.bout, sens: e.type === 'marche' ? 0 : Math.sign(rang(a.n) - rang(de.n)) });
   }
   if (but === 'recep' && etapes.at(-1)?.cle === 'changer') etapes.at(-1).cle = 'recep';
   return { etapes, but, poids: D[but] };
@@ -111,5 +120,5 @@ export function trajet(dep, but, T, mode = 'auto', O = {}) {
 export function variantes(dep, but, T, O) { const e = trajet(dep, but, T, 'esc', O); if (!e?.etapes.some(s => s.type === 'esc')) return null; const a = trajet(dep, but, T, 'asc', O); return a?.etapes.length ? { asc: a, esc: e } : null; }
 export const rang = n => n === 'CH' ? 20 : niveauReel(n)?.n ?? 0;
 export const DEPARTS = ['haram', 'chambre', ...NIVEAUX.map(n => n.id), 'S2', 'M2'];
-export const BUTS = ['haram', 'chambre', 'recep', 'infos', 'courses', 'manger', 'priereH', 'priereF', 'wc', 'taxi', 'parking', 'voiture', 'musee', 'p13', 'shorfa', 'albayt', 'terrasseF'];
+export const BUTS = ['haram', 'chambre', 'recep', 'infos', 'courses', 'manger', 'priereH', 'priereF', 'wc', 'taxi', 'parking', 'voiture', 'musee', 'p13', 'shorfa', 'albayt', 'terrasseF', ...BOUTIQUES.filter(b => !b.but).map(b => b.id)];
 export { TOURS };

@@ -90,7 +90,8 @@ export const VUES = [
 export const SOURCES = [
   ['Scribd, plan du centre commercial tel que construit', 'https://www.scribd.com/document/977563726/Abraj-Al-Bait-Mall-Layout'],
   ['The Clock Towers, centre commercial', 'https://theclocktowers.com/shopping-center/'],
-  ['darbiya, le centre commercial étage par étage', 'https://www.darbiya.com/saudi-arabia/makkah/shops/clock-tower-mall'],
+  ['darbiya, le centre commercial étage par étage, et les boutiques', 'https://www.darbiya.com/saudi-arabia/makkah/shops/clock-tower-mall'],
+  ['Fresha, coiffeur 30 Degrees', 'https://www.fresha.com/a/30-degrees-clock-tower-makkah-clock-towers-jwfcg8h7'],
   ['Agence de presse saoudienne, ascenseurs et escalators', 'https://www.spa.gov.sa/1041779'],
   ['Tripadvisor, escalator du B2 et salles de prière', 'https://www.tripadvisor.com/ShowUserReviews-g293993-d2590226-r273225689-Pullman_Zamzam_Makkah-Mecca_Makkah_Province.html'],
   ['Tripadvisor, ascenseurs vitrés', 'https://www.tripadvisor.com/ShowUserReviews-g293993-d3533520-r454685227-Abraj_Al_Bait_Towers-Mecca_Makkah_Province.html'],

@@ -2,6 +2,8 @@
 import { THREE, Lot, V, hex, W1, ccw, centre, dalles, pave, facade, fenetres, cadran, plaques } from './base.js';
 import { CADRE, HARAM, ESPLANADE, RUES, VOISINS, TOURS3D } from './releve.js';
 import { TOURS } from './donnees.js';
+import { BOUTIQUES } from './boutiques.js';
+import { enseignes } from './enseignes.js';
 
 const couper = (p, ok, inter) => { const r = []; p.forEach((a, i) => { const b = p[(i + 1) % p.length], A = ok(a), B = ok(b); if (A) r.push(a); if (A !== B) r.push(inter(a, b)); }); return r; };
 function dansCadre(p) { // garde ce qui tient sur le socle
@@ -59,5 +61,6 @@ export function dehors(plan) {
   const tC = cadran(), mC = new THREE.MeshLambertMaterial({ map: tC, transparent: true, alphaTest: .4, emissive: '#ffffff', emissiveMap: tC, emissiveIntensity: .8, clippingPlanes: clip }), heure = cadransEt(g, -68.6, -483, 447.4, 21.5, mC, [32.2, 22.6]);
   const ec = plaques([1], 1, 1024, 256, (c, _, w, h) => { c.fillStyle = '#7dffa8'; c.direction = 'rtl'; c.font = "700 190px 'Readex Pro','Noto Naskh Arabic',Arial,sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('الله أكبر', w / 2, h * .54); }), le = new Lot();
   for (const [x, y, nx, ny] of [[-68.6, -459.2, 0, 1], [-68.6, -506.8, 0, -1], [-35.2, -483, 1, 0], [-102, -483, -1, 0]]) { const tx = -ny, ty = nx, w = 13; le.quad(V(x - tx * w, y - ty * w, 473), V(x + tx * w, y + ty * w, 473), V(x + tx * w, y + ty * w, 479.5), V(x - tx * w, y - ty * w, 479.5), ec.uv(0)); } pose(le, new THREE.MeshBasicMaterial({ map: ec.t, transparent: true, clippingPlanes: clip }), { cast: false });
+  g.add(...enseignes(BOUTIQUES.filter(b => b.dehors), clip)); // commerces utiles le long de la façade ouest
   return { g, heure };
 }

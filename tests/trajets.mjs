@@ -4,6 +4,8 @@
 import { trajet, variantes, DEPARTS, BUTS, TOURS } from '../public/js/trajet.js';
 import { ESCALATORS, LIEUX, MUSEE, VUE, VITRES, attente, niveauReel, tour } from '../public/js/donnees.js';
 import { BLOCS, VIDES, RAMPES, CONTOUR, lignes } from '../public/js/plan.js';
+import { BOUTIQUES } from '../public/js/boutiques.js';
+import { TOURS3D, VOISINS } from '../public/js/releve.js';
 const [t, d, b, m = 'auto'] = process.argv.slice(2), O = { voiture: process.env.VOITURE || 'P6', parc: process.env.PARC || 'B2' }, CAS = [O, { voiture: 'B1', parc: 'B1' }, { voiture: 'B2', parc: 'B2' }]; // le parking et la voiture se contrôlent aux deux niveaux, -1 et -2
 if (d) { const r = trajet(d, b, tour(t), m, O); console.log(r ? r.etapes.map(e => `${e.type} ${e.cle} ${e.de}>${e.a}${e.escs ? ' ' + JSON.stringify(e.escs) : ''}${e.pts ? ' ' + JSON.stringify(e.pts) : ''}`).join('\n') : 'pas de trajet'); process.exit(); }
 let n = 0, ko = 0, esc = 0, deux = 0; const dit = (...a) => { if (ko++ < 25) console.log('KO', ...a); };
@@ -26,5 +28,8 @@ for (const N of ['B2', 'B1', 'GF', 'P1', 'P2', 'P3', 'P4']) {
   for (const s of ESCALATORS) for (const [n, p] of [[s.de, s.p0], [s.a, s.p1]]) if (n === N && !s.monte) libre(p, .8, `escalator ${s.de}>${s.a}`);
   for (const k in LIEUX) if (LIEUX[k].n === N && !['haram', 'portail'].includes(k)) libre(LIEUX[k].p, .5, k);
 }
+// ——— Dehors, le chemin des boutiques ne traverse ni les tours ni leurs voisins, et chaque enseigne est devant la façade ———
+{ const sol = [...TOURS3D.filter(q => q[1] < 5).map(([f]) => f.reduce((r, v, i) => (i % 2 ? r.at(-1).push(v / 10) : r.push([v / 10]), r), [])), ...VOISINS.map(v => v[1])], bati = (p, marge) => sol.some(q => dedans(q, p) || loin(q, p) < marge);
+  for (const B of BOUTIQUES.filter(b => b.dehors)) { points++; if (bati(B.e, .5)) mur('dehors', 'enseigne', B.id, B.e); for (const D of ['haram', 'GF']) { const e = trajet(D, B.id, null, 'auto', O).etapes.at(-1); let dit_ = 0; for (let i = 1; i < e.pts.length; i++) for (const p of pas(e.pts[i - 1], e.pts[i])) { points++; if (!dit_ && Math.hypot(p[0] + 62, p[1] + 314) > 16 && bati(p, 1.5)) { dit_ = 1; mur('dehors', D, B.id, p.map(v => +v.toFixed(1))); } } } } }
 console.log(`${points} points contrôlés sur le plan, ${murs} dans un mur`); ko += murs;
 console.log(`${n} trajets, ${ko} défauts, ${esc} passent par un escalator, ${deux} ont le choix ascenseur ou escalator`); process.exit(ko ? 1 : 0);

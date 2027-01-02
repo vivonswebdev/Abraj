@@ -1,7 +1,7 @@
 // Textes de « Ma vue » et « À voir », une langue par bloc.
 export const LIEUX_T = {
   fr: {
-    onglets: { guide: 'Guide', vue: 'Ma vue', voir: 'À voir' },
+    onglets: { guide: 'Guide', boutiques: 'Boutiques', vue: 'Ma vue', voir: 'À voir' },
     mv: {
       titre: 'Ma vue', charge: 'Préparation de la vue', echec: 'La vue n’a pas pu se charger.', hotels: 'Hôtel', etage: n => `Étage ${n}`, sur: n => `sur ${n}`, haut: h => `${h} m de haut`, plus: 'Un étage plus haut', moins: 'Un étage plus bas', mieux: 'Meilleure vue', plan: 'Plan de la tour : place de ta fenêtre', touche: 'Touche le côté de ta fenêtre', approcher: 'Approcher la Kaaba', large: 'Vue normale', plein: 'Plein écran', quitter: 'Quitter le plein écran', kaaba: 'Kaaba', tourner: 'Tourner vers la Kaaba', heure: 'Heure de la vue',
       heures: { direct: 'Maintenant', matin: 'Matin', apres: 'Après-midi', coucher: 'Coucher', nuit: 'Nuit' }, dirs: ['en face', 'à gauche', 'à droite', 'tout à gauche', 'tout à droite', 'derrière toi'],
@@ -21,7 +21,7 @@ export const LIEUX_T = {
     },
   },
   ar: {
-    onglets: { guide: 'الدليل', vue: 'إطلالتي', voir: 'أماكن' },
+    onglets: { guide: 'الدليل', boutiques: 'متاجر', vue: 'إطلالتي', voir: 'أماكن' },
     mv: {
       titre: 'إطلالتي', charge: 'جارٍ تجهيز الإطلالة', echec: 'تعذّر تحميل الإطلالة.', hotels: 'الفندق', etage: n => `الدور ${n}`, sur: n => `من ${n}`, haut: h => `ارتفاع ${h} م`, plus: 'دور أعلى', moins: 'دور أدنى', mieux: 'أفضل إطلالة', plan: 'مخطط البرج: مكان نافذتك', touche: 'المس جهة نافذتك', approcher: 'قرّب الكعبة', large: 'العرض العادي', plein: 'ملء الشاشة', quitter: 'الخروج من ملء الشاشة', kaaba: 'الكعبة', tourner: 'توجّه نحو الكعبة', heure: 'وقت الإطلالة',
       heures: { direct: 'الآن', matin: 'صباحًا', apres: 'عصرًا', coucher: 'الغروب', nuit: 'ليلًا' }, dirs: ['أمامك', 'يسارًا', 'يمينًا', 'أقصى اليسار', 'أقصى اليمين', 'خلفك'],
@@ -41,7 +41,7 @@ export const LIEUX_T = {
     },
   },
   en: {
-    onglets: { guide: 'Guide', vue: 'My view', voir: 'See' },
+    onglets: { guide: 'Guide', boutiques: 'Shops', vue: 'My view', voir: 'See' },
     mv: {
       titre: 'My view', charge: 'Preparing the view', echec: 'The view could not load.', hotels: 'Hotel', etage: n => `Floor ${n}`, sur: n => `of ${n}`, haut: h => `${h} m up`, plus: 'One floor up', moins: 'One floor down', mieux: 'Best view', plan: 'Plan of the tower: where your window is', touche: 'Tap your window’s side', approcher: 'Zoom in on the Kaaba', large: 'Normal view', plein: 'Full screen', quitter: 'Leave full screen', kaaba: 'Kaaba', tourner: 'Turn towards the Kaaba', heure: 'Time of the view',
       heures: { direct: 'Now', matin: 'Morning', apres: 'Afternoon', coucher: 'Sunset', nuit: 'Night' }, dirs: ['straight ahead', 'to your left', 'to your right', 'far left', 'far right', 'behind you'],
@@ -61,7 +61,7 @@ export const LIEUX_T = {
     },
   },
   nl: {
-    onglets: { guide: 'Gids', vue: 'Mijn uitzicht', voir: 'Te zien' },
+    onglets: { guide: 'Gids', boutiques: 'Winkels', vue: 'Mijn uitzicht', voir: 'Te zien' },
     mv: {
       titre: 'Mijn uitzicht', charge: 'Het uitzicht wordt klaargezet', echec: 'Het uitzicht kon niet laden.', hotels: 'Hotel', etage: n => `Verdieping ${n}`, sur: n => `van ${n}`, haut: h => `${h} m hoog`, plus: 'Een verdieping hoger', moins: 'Een verdieping lager', mieux: 'Beste uitzicht', plan: 'Plan van de toren: de plaats van je raam', touche: 'Tik op de kant van je raam', approcher: 'Inzoomen op de Kaaba', large: 'Normaal beeld', plein: 'Volledig scherm', quitter: 'Volledig scherm sluiten', kaaba: 'Kaaba', tourner: 'Draai naar de Kaaba', heure: 'Tijdstip van het uitzicht',
       heures: { direct: 'Nu', matin: 'Ochtend', apres: 'Middag', coucher: 'Avondrood', nuit: 'Nacht' }, dirs: ['recht voor je', 'links van je', 'rechts van je', 'helemaal links', 'helemaal rechts', 'achter je'],

@@ -1,10 +1,13 @@
 // Textes de la maquette des tours, une langue par bloc. Les étages (GF, P11…) gardent l'écriture des panneaux.
 import { TOURS, ESCALATORS } from './donnees.js';
 import { LIEUX_T } from './textes-lieux.js';
+import { BOUTIQUES_T } from './textes-boutiques.js';
+import { boutique } from './boutiques.js';
 export const LANGUES = { fr: 'Français', ar: 'العربية', en: 'English', nl: 'Nederlands' };
 const HOTEL_AR = { zamzam: 'بولمان زمزم', hajar: 'موفنبيك هاجر', horloge: 'فيرمونت', marwa: 'المروة ريحان', safa: 'رافلز قصر مكة', qibla: 'سويس أوتيل مكة', maqam: 'سويس أوتيل المقام' };
 export const nomHotel = (t, l) => l === 'ar' ? HOTEL_AR[t.id] : t.hotel;
 export const nomTour = (t, l) => l === 'ar' ? t.ar : t.id === 'horloge' ? { fr: 'Horloge', en: 'Clock Tower', nl: 'Klokkentoren' }[l] : t.nom;
+export const nomBoutique = (b, l) => l === 'ar' ? b.ar : b.nom; // comme sur son enseigne
 const bas = n => n?.[0] === 'B'; // B1 et B2 : sous le niveau du Haram, on monte à GF
 
 const fr = {
@@ -273,11 +276,14 @@ const nl = {
 // Espaces insécables : « porte 1 » reste d'un bloc dans toutes les langues ; en français, les guillemets et la ponctuation double aussi
 const lier = v => v.replace(/(porte|gate|poort|باب) (\d)/gi, '$1\u00a0$2'), fines = v => lier(v).replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»').replace(/ ([:?!;])/g, '\u00a0$1').replace(/(\d) (m|h|minutes)\b/g, '$1\u00a0$2');
 const partout = (o, f) => { for (const k in o) { const v = o[k]; if (typeof v === 'string') o[k] = f(v); else if (typeof v === 'function') o[k] = (...a) => { const r = v(...a); return Array.isArray(r) ? r.map(f) : f(r); }; else partout(v, f); } return o; };
-for (const [l, o] of Object.entries({ fr, ar, en, nl })) Object.assign(o, LIEUX_T[l]);
+for (const [l, o] of Object.entries({ fr, ar, en, nl })) Object.assign(o, LIEUX_T[l], { bq: BOUTIQUES_T[l] });
 export const TXT = { fr: partout(fr, fines), ar: partout(ar, lier), en: partout(en, lier), nl: partout(nl, lier) };
 
+// Boutique au bout du chemin : son nom et son étage, puis comment la trouver
+const direBoutique = (x, l, B, e) => { const [nom, ou, plus] = x.bq.l[B.id]; return B.dehors ? [nom, `${e.cle === 'boutiqueS' ? x.bq.parSortie : x.bq.parHaram} ${ou}`] : [`${nom}${l === 'ar' ? '،' : ','} ${B.n}`, plus ? `${ou} ${plus}` : ou]; };
 // Titre et détail d'une étape
 export function dire(l, e, T, zone = '') {
-  const x = TXT[l], V = TOURS.find(t => t.id === e.v), C = e.cle === 'chercheAsc' && V || T, v = { ...e, zone, vnom: V ? nomTour(V, l) : '', vhotel: V ? nomHotel(V, l) : '', vcote: V ? x.cotes[V.cote] : '', id: T?.id, nom: C ? nomTour(C, l) : '', hotel: T ? nomHotel(T, l) : '', cote: T ? x.cotes[T.cote] : '', entre: T ? x.entre[T.cote] : '', passage: T ? x.passage[T.cote] : '', ou: x.ou[e.ou] || '', rec: T?.rec, monte: e.sens > 0, k: e.escs?.length || 0, doute: !!e.escs?.some(([i]) => ESCALATORS[i].sur < 2) };
+  const x = TXT[l], B = boutique(e.bout); if (B) return direBoutique(x, l, B, e);
+  const V = TOURS.find(t => t.id === e.v), C = e.cle === 'chercheAsc' && V || T, v = { ...e, zone, vnom: V ? nomTour(V, l) : '', vhotel: V ? nomHotel(V, l) : '', vcote: V ? x.cotes[V.cote] : '', id: T?.id, nom: C ? nomTour(C, l) : '', hotel: T ? nomHotel(T, l) : '', cote: T ? x.cotes[T.cote] : '', entre: T ? x.entre[T.cote] : '', passage: T ? x.passage[T.cote] : '', ou: x.ou[e.ou] || '', rec: T?.rec, monte: e.sens > 0, k: e.escs?.length || 0, doute: !!e.escs?.some(([i]) => ESCALATORS[i].sur < 2) };
   return x.e[e.cle](v);
 }
